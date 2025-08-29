@@ -65,7 +65,7 @@ class FUBApiService {
     try {
       while (true) {
         // Build URL with nextToken if present
-        const url = `${this.baseUrl}/users?limit=100` + 
+        const url: string = `${this.baseUrl}/users?limit=100` + 
                    (nextToken ? `&next=${encodeURIComponent(nextToken)}` : "")
 
         console.log('FUB API Request:', { url, hasNextToken: !!nextToken })
