@@ -1,7 +1,8 @@
 import './App.css'
-import { Button, Stack } from '@mui/material'
+import { Button, Stack, FormControl, InputLabel, Select, MenuItem, Alert, CircularProgress } from '@mui/material'
 import laughtonImg from './images/LaughtonTeamLogo.jpg'
 import useFUBVerification from './hooks/useFUBVerification'
+import useAgents from './hooks/useAgents'
 
 type ItemModel = {
   formName: string
@@ -25,6 +26,7 @@ function App() {
   const logoUrl = '/edre_logo_01.png'
   
   const fubContext = useFUBVerification()
+  const { agents, selectedAgent, loading: agentsLoading, error: agentsError, handleAgentChange } = useAgents()
   const id = fubContext?.person?.id
 
   const handleButtonClick = (url: string) => {
@@ -37,7 +39,7 @@ function App() {
   }
 
   return (
-    <Stack spacing={1}>
+    <Stack spacing={2}>
       <Stack sx={{ p: 2 }}>
         {/* Logo with dark background */}
         <div style={{
@@ -62,7 +64,46 @@ function App() {
           />
         </div>
       </Stack>
+
+      {/* Agent Selection */}
+      <Stack sx={{ px: 2 }}>
+        <FormControl fullWidth>
+          <InputLabel id="agent-select-label">Select Agent</InputLabel>
+          <Select
+            labelId="agent-select-label"
+            id="agent-select"
+            value={selectedAgent?.id || ''}
+            label="Select Agent"
+            onChange={(e) => handleAgentChange(e.target.value as number)}
+            disabled={agentsLoading}
+          >
+            {agentsLoading ? (
+              <MenuItem disabled>
+                <CircularProgress size={20} sx={{ mr: 1 }} />
+                Loading agents...
+              </MenuItem>
+            ) : agents.length > 0 ? (
+              agents.map((agent) => (
+                <MenuItem key={agent.id} value={agent.id}>
+                  {agent.firstName} {agent.lastName}
+                  {agent.teamLeaderOf && agent.teamLeaderOf.length > 0 && ' (Team Leader)'}
+                </MenuItem>
+              ))
+            ) : (
+              <MenuItem disabled>No agents available</MenuItem>
+            )}
+          </Select>
+        </FormControl>
+
+        {/* Error Display */}
+        {agentsError && (
+          <Alert severity="error" sx={{ mt: 1 }}>
+            {agentsError}
+          </Alert>
+        )}
+      </Stack>
       
+      {/* Forms */}
       {json.length > 0 ? (
         json.map((item, index) => (
           <Button
@@ -70,6 +111,7 @@ function App() {
             key={index}
             onClick={() => handleButtonClick(item.url)}
             variant="contained"
+            sx={{ mx: 2 }}
           >
             {item.formName}
           </Button>
@@ -80,7 +122,8 @@ function App() {
           textAlign: 'center', 
           color: '#666',
           border: '2px dashed #ccc',
-          borderRadius: '8px'
+          borderRadius: '8px',
+          margin: '0 16px'
         }}>
           <p>No forms configured</p>
           <p style={{ fontSize: '12px' }}>

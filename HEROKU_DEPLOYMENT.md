@@ -23,6 +23,7 @@ The logo issue has been completely resolved by using a local logo file (`edre_lo
 ```bash
 REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"home"}]
 REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/embedded/public/65b30faa-d4ec-491a-b541-467dbeddea88/
+REACT_APP_FUB_API_KEY=your_actual_fub_api_key_here
 REACT_APP_PRIMARY_COLOR=#B99D7A
 REACT_APP_SECONDARY_COLOR=#080808
 REACT_APP_BACKGROUND_COLOR=#FFFFFF
@@ -34,10 +35,27 @@ REACT_APP_BACKGROUND_COLOR=#FFFFFF
 - **JSON Format**: Use the exact format above - no quotes around the entire JSON
 - **URL Format**: The form URL should be relative (like "home") or full path
 - **No Escaping**: Don't escape quotes in the JSON
+- **FUB API Key**: Required for agent dropdown functionality
 
 ### Step 3: Redeploy
 
 After setting the config vars, Heroku will automatically redeploy.
+
+## FUB API Configuration
+
+### Getting Your API Key
+
+1. Log into Follow Up Boss
+2. Go to **Admin** → **API**
+3. Copy your API key
+4. Set it as `REACT_APP_FUB_API_KEY` in Heroku
+
+### What the API Key Enables
+
+- **Agent Dropdown**: Populated with all agents from your FUB system
+- **Real-time Data**: Fetches current agent list on each page load
+- **Role Detection**: Identifies team leaders and agents
+- **Secure Authentication**: Uses Basic Auth as per FUB documentation
 
 ## Troubleshooting JSON Parsing
 
@@ -80,7 +98,7 @@ heroku logs --tail
 
 ### Verify Environment Variables
 
-The app now logs environment variables to the console. Check your browser's developer console to see what's being loaded.
+The app logs environment variables to the console. Check your browser's developer console to see what's being loaded.
 
 ### Debug Information
 
@@ -94,6 +112,7 @@ The app now displays debug information showing:
 1. **Forms Not Loading**: `REACT_APP_ITEMS` JSON parsing error
 2. **Buttons Not Working**: `REACT_APP_BASE_RETOOL_URL` not set
 3. **Logo Issues**: Should be resolved with local file approach
+4. **Agent Dropdown Empty**: `REACT_APP_FUB_API_KEY` not set or invalid
 
 ## Testing Locally
 
@@ -102,6 +121,7 @@ Create a `.env.local` file for local testing:
 ```bash
 REACT_APP_ITEMS=[{"formName":"Test Form","url":"home"}]
 REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/embedded/public/65b30faa-d4ec-491a-b541-467dbeddea88/
+REACT_APP_FUB_API_KEY=your_test_api_key_here
 ```
 
 ## Production Checklist
@@ -109,7 +129,9 @@ REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/embedded/public
 - [ ] All environment variables set in Heroku
 - [ ] Logo file is committed to repository (✅ Already done)
 - [ ] Retool URLs are correct
+- [ ] FUB API key is configured
 - [ ] App builds successfully
 - [ ] Logo displays correctly (✅ Should work automatically)
+- [ ] Agent dropdown populates
 - [ ] Forms open in new tabs
 - [ ] Colors are applied correctly
