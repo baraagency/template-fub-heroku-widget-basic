@@ -22,73 +22,82 @@ export interface FUBResponse<T> {
 }
 
 class FUBApiService {
-  private apiKey: string
   private baseUrl = 'https://api.followupboss.com/v1'
 
-  constructor() {
-    this.apiKey = process.env.REACT_APP_FUB_API_KEY || ''
+  private getApiKey(): string {
+    // Access React environment variables
+    const apiKey = process.env.REACT_APP_FUB_API_KEY
+    console.log('FUB API Key check:', {
+      hasKey: !!apiKey,
+      keyLength: apiKey ? apiKey.length : 0,
+      keyPreview: apiKey ? `${apiKey.substring(0, 4)}...` : 'none'
+    })
+    
+    if (!apiKey) {
+      throw new Error('FUB API key not configured')
+    }
+    
+    return apiKey
   }
 
   private getAuthHeaders(): HeadersInit {
-    if (!this.apiKey) {
-      throw new Error('FUB API key not configured')
-    }
-
+    const apiKey = this.getApiKey()
+    
     // Basic Authentication as per FUB docs
-    const credentials = btoa(`${this.apiKey}:`)
+    // Format: API_KEY: (empty password)
+    const credentials = btoa(`${apiKey}:`)
+    console.log('FUB Auth headers:', {
+      hasApiKey: !!apiKey,
+      credentialsLength: credentials.length,
+      authHeader: `Basic ${credentials.substring(0, 10)}...`
+    })
+    
     return {
-      'Authorization': `Basic ${credentials}`,
       'Content-Type': 'application/json',
-    }
-  }
-
-  async fetchUsers(limit: number = 100, next?: string): Promise<FUBResponse<FUBUser>> {
-    if (!this.apiKey) {
-      throw new Error('FUB API key not configured')
-    }
-
-    let url = `${this.baseUrl}/users?limit=${limit}`
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`
-    }
-
-    try {
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: this.getAuthHeaders(),
-      })
-
-      if (!response.ok) {
-        throw new Error(`FUB API error: ${response.status} ${response.statusText}`)
-      }
-
-      const data: FUBResponse<FUBUser> = await response.json()
-      return data
-    } catch (error) {
-      console.error('Error fetching FUB users:', error)
-      throw error
+      'Authorization': `Basic ${credentials}`,
     }
   }
 
   async fetchAllUsers(): Promise<FUBUser[]> {
-    const allUsers: FUBUser[] = []
-    let next: string | undefined
-    let hasMore = true
+    const people: FUBUser[] = []
+    let nextToken: string | null = null
 
     try {
-      while (hasMore) {
-        const response = await this.fetchUsers(100, next)
-        
-        if (response.users) {
-          allUsers.push(...response.users)
+      while (true) {
+        // Build URL with nextToken if present
+        const url = `${this.baseUrl}/users?limit=100` + 
+                   (nextToken ? `&next=${encodeURIComponent(nextToken)}` : "")
+
+        console.log('FUB API Request:', { url, hasNextToken: !!nextToken })
+
+        // Call the API directly
+        const response = await fetch(url, {
+          method: "GET",
+          headers: this.getAuthHeaders(),
+        })
+
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
         }
 
-        // Check if there are more pages
-        hasMore = !!response._metadata.next
-        next = response._metadata.next
+        const data = await response.json()
+        people.push(...data.users)
+
+        console.log('FUB API Response:', { 
+          usersInBatch: data.users?.length || 0,
+          totalUsersSoFar: people.length,
+          hasNext: !!data._metadata?.next
+        })
+
+        // Stop if there's no more paging token
+        if (!data._metadata?.next) {
+          break;
+        }
+        nextToken = data._metadata.next
       }
 
-      return allUsers
+      console.log('FUB Total Users Fetched:', people.length)
+      return people
     } catch (error) {
       console.error('Error fetching all FUB users:', error)
       throw error
@@ -104,6 +113,12 @@ class FUBApiService {
         user.role === 'Agent' || 
         (user.teamLeaderOf && user.teamLeaderOf.length > 0)
       )
+
+      console.log('FUB Agents Found:', {
+        totalUsers: allUsers.length,
+        agents: agents.length,
+        agentRoles: agents.map(a => ({ id: a.id, role: a.role, isTeamLeader: !!(a.teamLeaderOf && a.teamLeaderOf.length > 0) }))
+      })
 
       return agents
     } catch (error) {
