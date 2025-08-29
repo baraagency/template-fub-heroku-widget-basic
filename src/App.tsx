@@ -9,9 +9,25 @@ type ItemModel = {
 }
 
 function App() {
-  const json = JSON.parse(
-    process.env.REACT_APP_ITEMS as unknown as string
-  ) as ItemModel[]
+  // Parse the items with better error handling
+  let json: ItemModel[] = []
+  try {
+    const itemsString = process.env.REACT_APP_ITEMS
+    console.log('Raw REACT_APP_ITEMS:', itemsString)
+    
+    if (itemsString) {
+      json = JSON.parse(itemsString) as ItemModel[]
+      console.log('Parsed items:', json)
+    } else {
+      console.error('REACT_APP_ITEMS is not set')
+    }
+  } catch (error) {
+    console.error('Failed to parse REACT_APP_ITEMS:', error)
+    console.error('Raw value:', process.env.REACT_APP_ITEMS)
+    
+    // Fallback to empty array if parsing fails
+    json = []
+  }
   
   // Use local logo file directly - no more CORS issues!
   const logoUrl = '/edre_logo_01.png'
@@ -52,16 +68,40 @@ function App() {
           }}
         />
       </Stack>
-      {json.map((item, index) => (
-        <Button
-          disabled={!id}
-          key={index}
-          onClick={() => handleButtonClick(item.url)}
-          variant="contained"
-        >
-          {item.formName}
-        </Button>
-      ))}
+      
+      {/* Debug info */}
+      <div style={{ padding: '10px', fontSize: '12px', color: '#666' }}>
+        <p>Debug Info:</p>
+        <p>Items count: {json.length}</p>
+        <p>FUB ID: {id || 'Not set'}</p>
+        <p>Base URL: {process.env.REACT_APP_BASE_RETOOL_URL}</p>
+      </div>
+      
+      {json.length > 0 ? (
+        json.map((item, index) => (
+          <Button
+            disabled={!id}
+            key={index}
+            onClick={() => handleButtonClick(item.url)}
+            variant="contained"
+          >
+            {item.formName}
+          </Button>
+        ))
+      ) : (
+        <div style={{ 
+          padding: '20px', 
+          textAlign: 'center', 
+          color: '#666',
+          border: '2px dashed #ccc',
+          borderRadius: '8px'
+        }}>
+          <p>No forms configured</p>
+          <p style={{ fontSize: '12px' }}>
+            Check REACT_APP_ITEMS environment variable
+          </p>
+        </div>
+      )}
     </Stack>
   )
 }

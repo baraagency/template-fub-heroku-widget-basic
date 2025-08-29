@@ -21,8 +21,8 @@ The logo issue has been completely resolved by using a local logo file (`edre_lo
 5. Add these variables:
 
 ```bash
-REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"/b6a3ed83-7713-40f2-ade9-71028fdfe9e8"},{"formName":"Listing Form","url":"/aa35da4b-4948-46ba-a7e2-54d722a2ec89"}]
-REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/app/
+REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"home"}]
+REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/embedded/public/65b30faa-d4ec-491a-b541-467dbeddea88/
 REACT_APP_PRIMARY_COLOR=#B99D7A
 REACT_APP_SECONDARY_COLOR=#080808
 REACT_APP_BACKGROUND_COLOR=#FFFFFF
@@ -31,12 +31,37 @@ REACT_APP_BACKGROUND_COLOR=#FFFFFF
 ### Step 2: Important Notes
 
 - **Logo**: Automatically included - no configuration needed!
-- **No Quotes**: Don't wrap the JSON in quotes in Heroku
-- **Image Format**: Logo is already in the correct format (PNG)
+- **JSON Format**: Use the exact format above - no quotes around the entire JSON
+- **URL Format**: The form URL should be relative (like "home") or full path
+- **No Escaping**: Don't escape quotes in the JSON
 
 ### Step 3: Redeploy
 
 After setting the config vars, Heroku will automatically redeploy.
+
+## Troubleshooting JSON Parsing
+
+### Common Issues:
+
+1. **Double Escaping**: If you see `\"` in the console, the JSON is being double-escaped
+2. **Wrong Format**: Make sure the JSON is valid without outer quotes
+3. **Special Characters**: Avoid special characters in form names
+
+### Correct Format Examples:
+
+```bash
+# ✅ CORRECT - Single JSON array, no outer quotes
+REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"home"}]
+
+# ✅ CORRECT - Multiple forms
+REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"home"},{"formName":"Listing Form","url":"listing"}]
+
+# ❌ WRONG - Outer quotes around JSON
+REACT_APP_ITEMS="[{\"formName\":\"Appointment Set Form\",\"url\":\"home\"}]"
+
+# ❌ WRONG - Escaped quotes
+REACT_APP_ITEMS=[{\"formName\":\"Appointment Set Form\",\"url\":\"home\"}]
+```
 
 ## How the Logo Works Now
 
@@ -55,11 +80,18 @@ heroku logs --tail
 
 ### Verify Environment Variables
 
-The app logs environment variables to the console. Check your browser's developer console to see what's being loaded.
+The app now logs environment variables to the console. Check your browser's developer console to see what's being loaded.
+
+### Debug Information
+
+The app now displays debug information showing:
+- Number of forms loaded
+- FUB ID status
+- Base URL configuration
 
 ### Common Issues
 
-1. **Forms Not Loading**: `REACT_APP_ITEMS` not set
+1. **Forms Not Loading**: `REACT_APP_ITEMS` JSON parsing error
 2. **Buttons Not Working**: `REACT_APP_BASE_RETOOL_URL` not set
 3. **Logo Issues**: Should be resolved with local file approach
 
@@ -68,8 +100,8 @@ The app logs environment variables to the console. Check your browser's develope
 Create a `.env.local` file for local testing:
 
 ```bash
-REACT_APP_ITEMS=[{"formName":"Test Form","url":"/test"}]
-REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/app/
+REACT_APP_ITEMS=[{"formName":"Test Form","url":"home"}]
+REACT_APP_BASE_RETOOL_URL=https://everydoorrealestate.retool.com/embedded/public/65b30faa-d4ec-491a-b541-467dbeddea88/
 ```
 
 ## Production Checklist
