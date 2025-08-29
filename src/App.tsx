@@ -40,6 +40,19 @@ function App() {
 
   const id = fubContext?.person?.id
 
+  // Function to get proxied image URL to avoid CORS issues
+  const getProxiedImageUrl = (originalUrl: string) => {
+    if (!originalUrl) return ''
+    
+    // If it's a Retool URL, use our proxy
+    if (originalUrl.includes('retool.com')) {
+      return `/proxy-image?url=${encodeURIComponent(originalUrl)}`
+    }
+    
+    // Otherwise, use the original URL
+    return originalUrl
+  }
+
   const handleButtonClick = (url: string) => {
     if (id) {
       window.open(
@@ -58,7 +71,7 @@ function App() {
               maxWidth: '100%',
               maxHeight: 'fill-available',
             }}
-            src={image}
+            src={getProxiedImageUrl(image)}
             alt="Team Logo"
             onError={(e) => {
               console.error('Failed to load image:', image)
