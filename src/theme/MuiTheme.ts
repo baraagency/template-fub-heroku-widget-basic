@@ -1,5 +1,5 @@
 import { PaletteMode, createTheme, type ThemeOptions } from '@mui/material'
-import primary from './palette/colors/primary'
+import { getColorFromEnv } from './palette/colors'
 
 const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
   return {
@@ -11,7 +11,17 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       },
     },
     palette: {
-      primary: primary,
+      mode,
+      primary: {
+        main: getColorFromEnv('primary'),
+      },
+      secondary: {
+        main: getColorFromEnv('secondary'),
+      },
+      background: {
+        default: getColorFromEnv('background'),
+        paper: getColorFromEnv('background'),
+      },
     },
     typography: {
       fontFamily: `"Cinzel"`,

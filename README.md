@@ -1,46 +1,82 @@
-# Getting Started with Create React App
+# FUB Retool Forms App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React-based web application that acts as a bridge between FUB (Follow Up Boss) and Retool forms, allowing seamless integration and form navigation.
+
+## Features
+
+- **FUB Integration**: Seamlessly integrates with Follow Up Boss CRM
+- **Dynamic Forms**: Configurable form buttons loaded from environment variables
+- **Customizable Colors**: Full color scheme customization through environment variables
+- **Responsive Design**: Built with Material-UI for modern, responsive interface
+- **Team Branding**: Customizable team logo and branding
 
 ## Available Scripts
 
 In the project directory, you can run:
 
-### `npm start`
+### `npm run dev` or `yarn dev`
 
-Runs the app in the development mode.\
+Runs the app in development mode.\
 Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### `npm start` or `yarn start`
 
-### `npm test`
+Runs the production server.\
+Open [http://localhost:8080](http://localhost:8080) to view it in the browser.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### `npm run build` or `yarn build`
 
-### `npm run build`
+Builds the app for production to the `build` folder.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Configuration
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Environment Variables
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Create a `.env` file in your project root with the following variables:
 
-### `npm run eject`
+#### Required Variables
+- `REACT_APP_ITEMS`: JSON string of form configurations
+- `REACT_APP_IMAGE_URL`: URL to your team logo
+- `REACT_APP_BASE_RETOOL_URL`: Base URL for Retool forms
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+#### Optional Color Variables
+- `REACT_APP_PRIMARY_COLOR`: Button/primary color (default: #B99D7A)
+- `REACT_APP_SECONDARY_COLOR`: Secondary color (default: #080808)
+- `REACT_APP_BACKGROUND_COLOR`: Background color (default: #FFFFFF)
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+#### Server Configuration
+- `PORT`: Server port (default: 8080)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### Example Configuration
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+```bash
+# Form Configuration
+REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"/form-id"}]
+REACT_APP_IMAGE_URL=https://example.com/logo.jpg
+REACT_APP_BASE_RETOOL_URL=https://yourcompany.retool.com/app/
+
+# Color Configuration
+REACT_APP_PRIMARY_COLOR=#B99D7A
+REACT_APP_SECONDARY_COLOR=#080808
+REACT_APP_BACKGROUND_COLOR=#FFFFFF
+
+# Server Configuration
+PORT=8080
+```
+
+## Color Customization
+
+The app supports full color scheme customization through environment variables:
+
+- **Primary Color**: Used for buttons and primary UI elements
+- **Secondary Color**: Used for secondary UI elements and text
+- **Background Color**: Used for the main background and paper surfaces
+
+If color variables are not set, the app will use the default color scheme:
+- Primary: Warm beige (#B99D7A)
+- Secondary: Dark gray (#080808)
+- Background: White (#FFFFFF)
 
 ## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
 To learn React, check out the [React documentation](https://reactjs.org/).
