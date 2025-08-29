@@ -29,6 +29,13 @@ function App() {
   ) as ItemModel[]
   const image = process.env.REACT_APP_IMAGE_URL as string
   const fubContext = useFUBVerification()
+  
+  // Debug logging for production troubleshooting
+  console.log('Environment variables:', {
+    REACT_APP_ITEMS: process.env.REACT_APP_ITEMS,
+    REACT_APP_IMAGE_URL: process.env.REACT_APP_IMAGE_URL,
+    REACT_APP_BASE_RETOOL_URL: process.env.REACT_APP_BASE_RETOOL_URL,
+  })
   console.log('fubContext', fubContext)
 
   const id = fubContext?.person?.id
@@ -45,14 +52,33 @@ function App() {
   return (
     <Stack spacing={1}>
       <Stack sx={{ p: 2 }}>
-        <img
-          style={{
-            maxWidth: '100%',
-            maxHeight: 'fill-available',
-          }}
-          src={image}
-          alt="Team Logo"
-        />
+        {image ? (
+          <img
+            style={{
+              maxWidth: '100%',
+              maxHeight: 'fill-available',
+            }}
+            src={image}
+            alt="Team Logo"
+            onError={(e) => {
+              console.error('Failed to load image:', image)
+              console.error('Image error:', e)
+            }}
+          />
+        ) : (
+          <div style={{ 
+            padding: '20px', 
+            textAlign: 'center', 
+            color: '#666',
+            border: '2px dashed #ccc',
+            borderRadius: '8px'
+          }}>
+            <p>Logo not configured</p>
+            <p style={{ fontSize: '12px' }}>
+              Set REACT_APP_IMAGE_URL in environment variables
+            </p>
+          </div>
+        )}
       </Stack>
       {json.map((item, index) => (
         <Button
