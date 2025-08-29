@@ -2,6 +2,10 @@
   "name": "fub-retool-forms-app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "18.x",
+    "npm": "9.x"
+  },
   "dependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
@@ -30,7 +34,7 @@
     "start": "node server.js",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "heroku-postbuild": "react-scripts build",
+    "heroku-postbuild": "npm run build",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
