@@ -13,19 +13,11 @@ function App() {
   let json: ItemModel[] = []
   try {
     const itemsString = process.env.REACT_APP_ITEMS
-    console.log('Raw REACT_APP_ITEMS:', itemsString)
-    
     if (itemsString) {
       json = JSON.parse(itemsString) as ItemModel[]
-      console.log('Parsed items:', json)
-    } else {
-      console.error('REACT_APP_ITEMS is not set')
     }
   } catch (error) {
     console.error('Failed to parse REACT_APP_ITEMS:', error)
-    console.error('Raw value:', process.env.REACT_APP_ITEMS)
-    
-    // Fallback to empty array if parsing fails
     json = []
   }
   
@@ -33,14 +25,6 @@ function App() {
   const logoUrl = '/edre_logo_01.png'
   
   const fubContext = useFUBVerification()
-  
-  // Debug logging for production troubleshooting
-  console.log('Environment variables:', {
-    REACT_APP_ITEMS: process.env.REACT_APP_ITEMS,
-    REACT_APP_BASE_RETOOL_URL: process.env.REACT_APP_BASE_RETOOL_URL,
-  })
-  console.log('fubContext', fubContext)
-
   const id = fubContext?.person?.id
 
   const handleButtonClick = (url: string) => {
@@ -55,27 +39,29 @@ function App() {
   return (
     <Stack spacing={1}>
       <Stack sx={{ p: 2 }}>
-        <img
-          style={{
-            maxWidth: '100%',
-            maxHeight: 'fill-available',
-          }}
-          src={logoUrl}
-          alt="Every Door Real Estate Logo"
-          onError={(e) => {
-            console.error('Failed to load logo:', logoUrl)
-            console.error('Logo error:', e)
-          }}
-        />
+        {/* Logo with dark background */}
+        <div style={{
+          backgroundColor: '#080808',
+          padding: '20px',
+          borderRadius: '8px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
+          <img
+            style={{
+              maxWidth: '100%',
+              maxHeight: '200px',
+            }}
+            src={logoUrl}
+            alt="Every Door Real Estate Logo"
+            onError={(e) => {
+              console.error('Failed to load logo:', logoUrl)
+              console.error('Logo error:', e)
+            }}
+          />
+        </div>
       </Stack>
-      
-      {/* Debug info */}
-      <div style={{ padding: '10px', fontSize: '12px', color: '#666' }}>
-        <p>Debug Info:</p>
-        <p>Items count: {json.length}</p>
-        <p>FUB ID: {id || 'Not set'}</p>
-        <p>Base URL: {process.env.REACT_APP_BASE_RETOOL_URL}</p>
-      </div>
       
       {json.length > 0 ? (
         json.map((item, index) => (
