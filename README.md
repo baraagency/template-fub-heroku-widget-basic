@@ -8,7 +8,7 @@ A React-based web application that acts as a bridge between FUB (Follow Up Boss)
 - **Dynamic Forms**: Configurable form buttons loaded from environment variables
 - **Customizable Colors**: Full color scheme customization through environment variables
 - **Responsive Design**: Built with Material-UI for modern, responsive interface
-- **Team Branding**: Customizable team logo and branding
+- **Team Branding**: Logo included locally (no external dependencies)
 
 ## Available Scripts
 
@@ -36,7 +36,6 @@ Create a `.env` file in your project root with the following variables:
 
 #### Required Variables
 - `REACT_APP_ITEMS`: JSON string of form configurations
-- `REACT_APP_IMAGE_URL`: URL to your team logo
 - `REACT_APP_BASE_RETOOL_URL`: Base URL for Retool forms
 
 #### Optional Color Variables
@@ -52,7 +51,6 @@ Create a `.env` file in your project root with the following variables:
 ```bash
 # Form Configuration
 REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"/form-id"}]
-REACT_APP_IMAGE_URL=https://example.com/logo.jpg
 REACT_APP_BASE_RETOOL_URL=https://yourcompany.retool.com/app/
 
 # Color Configuration
@@ -76,6 +74,14 @@ If color variables are not set, the app will use the default color scheme:
 - Primary: Warm beige (#B99D7A)
 - Secondary: Dark gray (#080808)
 - Background: White (#FFFFFF)
+
+## Logo
+
+The app includes a local logo file (`edre_logo_01.png`) that gets deployed with your application. This approach:
+- Eliminates CORS issues
+- Ensures reliable logo display
+- Requires no external configuration
+- Works seamlessly in all environments
 
 ## Learn More
 
