@@ -8,6 +8,15 @@ export interface FUBUser {
   teamLeaderOf?: number[]
 }
 
+export interface FUBPerson {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  assignedUserId?: number
+  // Add other person fields as needed
+}
+
 export interface FUBResponse<T> {
   _metadata: {
     collection: string
@@ -55,6 +64,38 @@ class FUBApiService {
     return {
       'Content-Type': 'application/json',
       'Authorization': `Basic ${credentials}`,
+    }
+  }
+
+  async fetchPerson(personId: number): Promise<FUBPerson | null> {
+    try {
+      const url = `${this.baseUrl}/people/${personId}`
+      console.log('FUB Fetch Person:', { url, personId })
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: this.getAuthHeaders(),
+      })
+
+      if (!response.ok) {
+        if (response.status === 404) {
+          console.log('Person not found:', personId)
+          return null
+        }
+        throw new Error(`API error: ${response.status}`);
+      }
+
+      const person: FUBPerson = await response.json()
+      console.log('FUB Person Response:', { 
+        personId: person.id,
+        assignedUserId: person.assignedUserId,
+        name: `${person.firstName} ${person.lastName}`
+      })
+      
+      return person
+    } catch (error) {
+      console.error('Error fetching FUB person:', error)
+      return null
     }
   }
 
@@ -114,16 +155,59 @@ class FUBApiService {
         (user.teamLeaderOf && user.teamLeaderOf.length > 0)
       )
 
-      console.log('FUB Agents Found:', {
-        totalUsers: allUsers.length,
-        agents: agents.length,
-        agentRoles: agents.map(a => ({ id: a.id, role: a.role, isTeamLeader: !!(a.teamLeaderOf && a.teamLeaderOf.length > 0) }))
+      // Sort agents alphabetically by first name
+      const sortedAgents = agents.sort((a, b) => {
+        const firstNameA = a.firstName.toLowerCase()
+        const firstNameB = b.firstName.toLowerCase()
+        return firstNameA.localeCompare(firstNameB)
       })
 
-      return agents
+      console.log('FUB Agents Found:', {
+        totalUsers: allUsers.length,
+        agents: sortedAgents.length,
+        agentRoles: sortedAgents.map(a => ({ id: a.id, role: a.role, isTeamLeader: !!(a.teamLeaderOf && a.teamLeaderOf.length > 0) }))
+      })
+
+      return sortedAgents
     } catch (error) {
       console.error('Error fetching FUB agents:', error)
       throw error
+    }
+  }
+
+  async getDefaultAgent(personId?: number): Promise<FUBUser | null> {
+    try {
+      const agents = await this.fetchAgents()
+      
+      if (agents.length === 0) {
+        return null
+      }
+
+      // If we have a person ID, try to get their assigned user
+      if (personId) {
+        const person = await this.fetchPerson(personId)
+        if (person?.assignedUserId) {
+          const assignedAgent = agents.find(agent => agent.id === person.assignedUserId)
+          if (assignedAgent) {
+            console.log('Found assigned agent:', { 
+              personId, 
+              assignedUserId: person.assignedUserId,
+              agentName: `${assignedAgent.firstName} ${assignedAgent.lastName}`
+            })
+            return assignedAgent
+          }
+        }
+      }
+
+      // Fall back to first agent if no assigned user found
+      console.log('No assigned agent found, using first agent:', {
+        personId,
+        defaultAgent: `${agents[0].firstName} ${agents[0].lastName}`
+      })
+      return agents[0]
+    } catch (error) {
+      console.error('Error getting default agent:', error)
+      return null
     }
   }
 }

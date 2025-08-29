@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import fubApi, { FUBUser } from '../services/fubApi'
 
-export default function useAgents() {
+export default function useAgents(personId?: number) {
   const [agents, setAgents] = useState<FUBUser[]>([])
   const [selectedAgent, setSelectedAgent] = useState<FUBUser | null>(null)
   const [loading, setLoading] = useState(false)
@@ -9,19 +9,29 @@ export default function useAgents() {
 
   useEffect(() => {
     fetchAgents()
-  }, [])
+  }, [personId])
 
   const fetchAgents = async () => {
     setLoading(true)
     setError(null)
     
     try {
-      const agentsList = await fubApi.fetchAgents()
+      // Get agents and default agent based on personId
+      const [agentsList, defaultAgent] = await Promise.all([
+        fubApi.fetchAgents(),
+        fubApi.getDefaultAgent(personId)
+      ])
+      
       setAgents(agentsList)
       
-      // Auto-select first agent if available
-      if (agentsList.length > 0 && !selectedAgent) {
-        setSelectedAgent(agentsList[0])
+      // Set the default agent (either assigned user or first agent)
+      if (defaultAgent) {
+        setSelectedAgent(defaultAgent)
+        console.log('Default agent set:', {
+          personId,
+          agentId: defaultAgent.id,
+          agentName: `${defaultAgent.firstName} ${defaultAgent.lastName}`
+        })
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch agents'

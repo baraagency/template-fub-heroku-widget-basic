@@ -26,15 +26,23 @@ function App() {
   const logoUrl = '/edre_logo_01.png'
   
   const fubContext = useFUBVerification()
-  const { agents, selectedAgent, loading: agentsLoading, error: agentsError, handleAgentChange } = useAgents()
   const id = fubContext?.person?.id
+  
+  // Pass the person ID to useAgents so it can set the default agent based on assigned user
+  const { agents, selectedAgent, loading: agentsLoading, error: agentsError, handleAgentChange } = useAgents(id)
 
   const handleButtonClick = (url: string) => {
-    if (id) {
-      window.open(
-        `${process.env.REACT_APP_BASE_RETOOL_URL}${url}#clientId=${id}`,
-        '_blank'
-      )
+    if (id && selectedAgent) {
+      const hashParams = `#agentId=${selectedAgent.id}&clientId=${id}`
+      const fullUrl = `${process.env.REACT_APP_BASE_RETOOL_URL}${url}${hashParams}`
+      
+      console.log('Opening form with params:', {
+        agentId: selectedAgent.id,
+        clientId: id,
+        fullUrl
+      })
+      
+      window.open(fullUrl, '_blank')
     }
   }
 
@@ -106,13 +114,13 @@ function App() {
       {/* Forms */}
       {json.length > 0 ? (
         json.map((item, index) => (
-          <Button
-            disabled={!id}
-            key={index}
-            onClick={() => handleButtonClick(item.url)}
-            variant="contained"
-            sx={{ mx: 2 }}
-          >
+                      <Button
+              disabled={!id || !selectedAgent}
+              key={index}
+              onClick={() => handleButtonClick(item.url)}
+              variant="contained"
+              sx={{ mx: 2 }}
+            >
             {item.formName}
           </Button>
         ))
