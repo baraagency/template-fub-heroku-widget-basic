@@ -113,17 +113,30 @@ function App() {
       
       {/* Forms */}
       {json.length > 0 ? (
-        <Stack sx={{ px: 2, flexWrap: 'wrap', flexDirection: 'row', gap: 2 }}>
-          {json.map((item, index) => (
-            <Button
-              disabled={!id || !selectedAgent}
-              key={index}
-              onClick={() => handleButtonClick(item.url)}
-              variant="contained"
-            >
-              {item.formName}
-            </Button>
-          ))}
+        <Stack sx={{ px: 2, alignItems: 'center' }}>
+          <Stack sx={{ 
+            width: '90%', 
+            maxWidth: '600px',
+            flexDirection: 'column', 
+            gap: 2 
+          }}>
+            {json.map((item, index) => (
+              <Button
+                disabled={!id || !selectedAgent}
+                key={index}
+                onClick={() => handleButtonClick(item.url)}
+                variant="contained"
+                fullWidth
+                sx={{ 
+                  minHeight: '48px',
+                  fontSize: '16px',
+                  fontWeight: 500
+                }}
+              >
+                {item.formName}
+              </Button>
+            ))}
+          </Stack>
         </Stack>
       ) : (
         <div style={{ 
