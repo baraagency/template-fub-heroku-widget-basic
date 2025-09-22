@@ -14,8 +14,11 @@ function App() {
   let json: ItemModel[] = []
   try {
     const itemsString = process.env.REACT_APP_ITEMS
+    console.log('REACT_APP_ITEMS raw string:', itemsString)
     if (itemsString) {
       json = JSON.parse(itemsString) as ItemModel[]
+      console.log('Parsed JSON items:', json)
+      console.log('Number of items:', json.length)
     }
   } catch (error) {
     console.error('Failed to parse REACT_APP_ITEMS:', error)
@@ -111,19 +114,33 @@ function App() {
         )}
       </Stack>
       
+      {/* Debug Information */}
+      <Stack sx={{ px: 2 }}>
+        <div style={{ 
+          padding: '10px', 
+          backgroundColor: '#f5f5f5', 
+          borderRadius: '4px',
+          fontSize: '12px',
+          color: '#666'
+        }}>
+          <strong>Debug Info:</strong> Forms loaded: {json.length} | FUB ID: {id || 'Not set'} | Base URL: {process.env.REACT_APP_BASE_RETOOL_URL || 'Not set'}
+        </div>
+      </Stack>
+
       {/* Forms */}
       {json.length > 0 ? (
-        json.map((item, index) => (
-                      <Button
+        <Stack sx={{ px: 2, flexWrap: 'wrap', flexDirection: 'row', gap: 2 }}>
+          {json.map((item, index) => (
+            <Button
               disabled={!id || !selectedAgent}
               key={index}
               onClick={() => handleButtonClick(item.url)}
               variant="contained"
-              sx={{ mx: 2 }}
             >
-            {item.formName}
-          </Button>
-        ))
+              {item.formName}
+            </Button>
+          ))}
+        </Stack>
       ) : (
         <div style={{ 
           padding: '20px', 
