@@ -149,28 +149,22 @@ class FUBApiService {
     try {
       const allUsers = await this.fetchAllUsers()
       
-      // Filter for agents (users with role 'Agent' or team leaders)
-      const agents = allUsers.filter(user => 
-        user.role === 'Agent' || 
-        (user.teamLeaderOf && user.teamLeaderOf.length > 0)
-      )
-
-      // Sort agents alphabetically by first name
-      const sortedAgents = agents.sort((a, b) => {
+      // No filtering - return all users
+      // Sort users alphabetically by first name
+      const sortedUsers = allUsers.sort((a, b) => {
         const firstNameA = a.firstName.toLowerCase()
         const firstNameB = b.firstName.toLowerCase()
         return firstNameA.localeCompare(firstNameB)
       })
 
-      console.log('FUB Agents Found:', {
-        totalUsers: allUsers.length,
-        agents: sortedAgents.length,
-        agentRoles: sortedAgents.map(a => ({ id: a.id, role: a.role, isTeamLeader: !!(a.teamLeaderOf && a.teamLeaderOf.length > 0) }))
+      console.log('FUB Users Found:', {
+        totalUsers: sortedUsers.length,
+        userRoles: sortedUsers.map(u => ({ id: u.id, role: u.role, name: `${u.firstName} ${u.lastName}` }))
       })
 
-      return sortedAgents
+      return sortedUsers
     } catch (error) {
-      console.error('Error fetching FUB agents:', error)
+      console.error('Error fetching FUB users:', error)
       throw error
     }
   }
