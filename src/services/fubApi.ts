@@ -14,6 +14,7 @@ export interface FUBPerson {
   lastName: string
   email: string
   assignedUserId?: number
+  assignedPondId?: number
   // Add other person fields as needed
 }
 

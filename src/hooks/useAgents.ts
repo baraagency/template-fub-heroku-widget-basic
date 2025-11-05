@@ -27,7 +27,15 @@ export default function useAgents(personId?: number) {
       if (personId && agentsList.length > 0) {
         try {
           const person = await fubApi.fetchPerson(personId)
-          if (person?.assignedUserId) {
+          
+          // Check if person is in a pond - if so, user must select agent manually
+          if (person?.assignedPondId != null) {
+            console.log('Person is in a pond - user must select agent manually:', {
+              personId,
+              assignedPondId: person.assignedPondId
+            })
+            // Leave defaultAgent as null - user must select
+          } else if (person?.assignedUserId) {
             const assignedAgent = agentsList.find(a => a.id === person.assignedUserId)
             if (assignedAgent) {
               defaultAgent = assignedAgent
