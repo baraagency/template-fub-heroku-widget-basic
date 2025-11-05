@@ -80,10 +80,11 @@ function App() {
           <Select
             labelId="agent-select-label"
             id="agent-select"
-            value={selectedAgent?.id || ''}
+            value={selectedAgent?.id ?? ''}
             label="Select Agent"
             onChange={(e) => handleAgentChange(e.target.value as number)}
             disabled={agentsLoading}
+            displayEmpty={false}
           >
             {agentsLoading ? (
               <MenuItem disabled>
@@ -102,6 +103,13 @@ function App() {
             )}
           </Select>
         </FormControl>
+
+        {/* Helper text when no agent is selected */}
+        {!agentsLoading && !selectedAgent && agents.length > 0 && (
+          <Alert severity="info" sx={{ mt: 1 }}>
+            Please select an agent to continue
+          </Alert>
+        )}
 
         {/* Error Display */}
         {agentsError && (

@@ -16,23 +16,48 @@ export default function useAgents(personId?: number) {
     setError(null)
     
     try {
-      // Get agents and default agent based on personId
-      const [agentsList, defaultAgent] = await Promise.all([
-        fubApi.fetchAgents(),
-        fubApi.getDefaultAgent(personId)
-      ])
-      
+      // Fetch all users ONCE
+      const agentsList = await fubApi.fetchAgents()
       setAgents(agentsList)
       
-      // Set the default agent (either assigned user or first agent)
-      if (defaultAgent) {
-        setSelectedAgent(defaultAgent)
-        console.log('Default agent set:', {
-          personId,
-          agentId: defaultAgent.id,
-          agentName: `${defaultAgent.firstName} ${defaultAgent.lastName}`
-        })
+      // Initialize as null - will only set if we find an assigned agent
+      let defaultAgent: FUBUser | null = null
+      
+      // If we have a personId, try to get their assigned user
+      if (personId && agentsList.length > 0) {
+        try {
+          const person = await fubApi.fetchPerson(personId)
+          if (person?.assignedUserId) {
+            const assignedAgent = agentsList.find(a => a.id === person.assignedUserId)
+            if (assignedAgent) {
+              defaultAgent = assignedAgent
+              console.log('Found assigned agent:', { 
+                personId, 
+                assignedUserId: person.assignedUserId,
+                agentName: `${assignedAgent.firstName} ${assignedAgent.lastName}`
+              })
+            } else {
+              console.log('Assigned user not found in agents list:', {
+                personId,
+                assignedUserId: person.assignedUserId
+              })
+            }
+          } else {
+            console.log('Person has no assigned user:', { personId })
+          }
+        } catch (personError) {
+          console.error('Error fetching person:', personError)
+          // Leave defaultAgent as null
+        }
       }
+      
+      // Set the selected agent (will be null if no assigned agent found)
+      setSelectedAgent(defaultAgent)
+      console.log('Selected agent set:', defaultAgent ? 
+        `${defaultAgent.firstName} ${defaultAgent.lastName}` : 
+        'None (user must select)'
+      )
+      
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch agents'
       setError(errorMessage)
