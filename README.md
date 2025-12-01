@@ -1,88 +1,151 @@
-# FUB Retool Forms App
+# FUB + Heroku App Template
 
-A React-based web application that acts as a bridge between FUB (Follow Up Boss) and Retool forms, allowing seamless integration and form navigation.
+A React TypeScript template for building apps that run on Heroku and integrate with FollowUpBoss CRM as embedded applications.
 
 ## Features
 
-- **FUB Integration**: Seamlessly integrates with Follow Up Boss CRM
-- **Dynamic Forms**: Configurable form buttons loaded from environment variables
-- **Customizable Colors**: Full color scheme customization through environment variables
-- **Responsive Design**: Built with Material-UI for modern, responsive interface
-- **Team Branding**: Logo included locally (no external dependencies)
+- **FUB Integration**: Parses FUB context (account, person data) from URL parameters
+- **FUB API Service**: Ready-to-use utility for calling FollowUpBoss API
+- **Heroku-Ready**: Express server configured for Heroku deployment
+- **Material-UI**: Pre-configured MUI theme with customizable colors
+- **TypeScript**: Full TypeScript support
 
-## Available Scripts
+## Quick Start
 
-In the project directory, you can run:
-
-### `npm run dev` or `yarn dev`
-
-Runs the app in development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-### `npm start` or `yarn start`
-
-Runs the production server.\
-Open [http://localhost:8080](http://localhost:8080) to view it in the browser.
-
-### `npm run build` or `yarn build`
-
-Builds the app for production to the `build` folder.
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in your project root with the following variables:
-
-#### Required Variables
-- `REACT_APP_ITEMS`: JSON string of form configurations
-- `REACT_APP_BASE_RETOOL_URL`: Base URL for Retool forms
-
-#### Optional Color Variables
-- `REACT_APP_PRIMARY_COLOR`: Button/primary color (default: #B99D7A)
-- `REACT_APP_SECONDARY_COLOR`: Secondary color (default: #080808)
-- `REACT_APP_BACKGROUND_COLOR`: Background color (default: #FFFFFF)
-
-#### Server Configuration
-- `PORT`: Server port (default: 8080)
-
-### Example Configuration
+### 1. Install Dependencies
 
 ```bash
-# Form Configuration
-REACT_APP_ITEMS=[{"formName":"Appointment Set Form","url":"/form-id"}]
-REACT_APP_BASE_RETOOL_URL=https://yourcompany.retool.com/app/
-
-# Color Configuration
-REACT_APP_PRIMARY_COLOR=#B99D7A
-REACT_APP_SECONDARY_COLOR=#080808
-REACT_APP_BACKGROUND_COLOR=#FFFFFF
-
-# Server Configuration
-PORT=8080
+yarn install
 ```
 
-## Color Customization
+### 2. Configure Environment
 
-The app supports full color scheme customization through environment variables:
+Copy `env.example` to `.env` and update:
 
-- **Primary Color**: Used for buttons and primary UI elements
-- **Secondary Color**: Used for secondary UI elements and text
-- **Background Color**: Used for the main background and paper surfaces
+```bash
+cp env.example .env
+```
 
-If color variables are not set, the app will use the default color scheme:
-- Primary: Warm beige (#B99D7A)
-- Secondary: Dark gray (#080808)
-- Background: White (#FFFFFF)
+Required variables:
+- `REACT_APP_FUB_API_KEY` - Your FollowUpBoss API key
 
-## Logo
+### 3. Run Locally
 
-The app includes a local logo file (`edre_logo_01.png`) that gets deployed with your application. This approach:
-- Eliminates CORS issues
-- Ensures reliable logo display
-- Requires no external configuration
-- Works seamlessly in all environments
+```bash
+yarn dev
+```
 
-## Learn More
+Opens at [http://localhost:3000](http://localhost:3000)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Deployment to Heroku
+
+### Create Heroku App
+
+```bash
+heroku create your-app-name
+```
+
+### Set Environment Variables
+
+```bash
+heroku config:set REACT_APP_FUB_API_KEY=your_api_key
+```
+
+### Deploy
+
+```bash
+git push heroku main
+```
+
+The app builds automatically via `heroku-postbuild` script.
+
+## Adding to FollowUpBoss
+
+1. Go to **Admin > Integrations > Embedded Apps** in FUB
+2. Click **Add Embedded App**
+3. Enter your Heroku app URL
+4. Choose where to display the app (Person sidebar, etc.)
+
+When embedded, the app receives a `context` query parameter containing:
+- Account ID and domain
+- Person ID (when viewing a contact)
+- Owner information
+
+## Project Structure
+
+```
+├── server.js              # Express server for Heroku
+├── Procfile               # Heroku process configuration
+├── public/
+│   └── index.html         # Includes FUB embedded apps SDK
+└── src/
+    ├── App.tsx            # Main app component
+    ├── index.tsx          # React entry point
+    ├── hooks/
+    │   └── useFUBVerification.ts  # Hook to parse FUB context
+    ├── models/
+    │   └── Context.ts     # FUB context TypeScript types
+    ├── services/
+    │   └── fubApi.ts      # FUB API utility methods
+    └── theme/
+        └── MuiTheme.ts    # Material-UI theme config
+```
+
+## Using FUB Context
+
+```tsx
+import useFUBVerification from './hooks/useFUBVerification'
+
+function MyComponent() {
+  const fubContext = useFUBVerification()
+  
+  if (!fubContext) {
+    return <div>Loading...</div>
+  }
+  
+  return (
+    <div>
+      <p>Account: {fubContext.account.domain}</p>
+      <p>Person ID: {fubContext.person.id}</p>
+    </div>
+  )
+}
+```
+
+## Using FUB API
+
+```tsx
+import fubApi from './services/fubApi'
+
+// Fetch a person by ID
+const person = await fubApi.fetchPerson(personId)
+
+// Fetch all users
+const users = await fubApi.fetchAllUsers()
+
+// Fetch agents (users sorted alphabetically)
+const agents = await fubApi.fetchAgents()
+```
+
+## Customizing Theme
+
+Set these environment variables to customize colors:
+
+```bash
+REACT_APP_PRIMARY_COLOR=#1976d2
+REACT_APP_SECONDARY_COLOR=#424242
+REACT_APP_BACKGROUND_COLOR=#ffffff
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `yarn dev` | Start development server (port 3000) |
+| `yarn build` | Build for production |
+| `yarn start` | Run production server (port 8080) |
+| `yarn test` | Run tests |
+
+## License
+
+MIT
